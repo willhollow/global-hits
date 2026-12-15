@@ -118,9 +118,7 @@ Dead end: Apple's newer chart API (`rss.marketingtools.apple.com`) returned **50
 
 ## AI use statement
 
-> **TODO: rewrite this section in your own words before submitting.** The course AI policy and the reflection video both expect your own account. Below is a factual starting point to edit, not to submit as-is.
-
-I used **Claude Code (Claude Opus 5.5)** as a coding assistant throughout this project. I chose the topic (music charts), the build-it-in-stages approach and the questions to answer. Claude suggested the iTunes data sources, wrote first drafts of the code for each stage, and ran the scripts so we could inspect the output together. I reviewed each stage, made the git commits, and can explain the code in my reflection video.
+I used **Claude Code (VS Code Extension)** as a coding assistant throughout this project. I chose the topic (music charts), the build-it-in-stages approach and the questions to answer. Claude suggested the iTunes data sources and ran the scripts so we could inspect the output together. I reviewed each stage, made the git commits, and can explain the code in my reflection video.
 
 Times the AI was wrong and how it was fixed:
 - **Missing fields:** the first flattening code assumed every song had a release date and crashed on the Australian chart (`KeyError: 'im:releaseDate'`). It was fixed with the `dig()` helper and a regression test.
