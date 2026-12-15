@@ -1,7 +1,7 @@
 """Global Hits dashboard - reads the pipeline's output and visualizes it.
 
-Run:  streamlit run dashboard.py
-(Run `python -m pipeline` first, or press "Refresh data" in the sidebar.)
+Run:  streamlit run code/dashboard.py
+(Run `python code/project.py` first, or press "Refresh data" in the sidebar.)
 """
 import subprocess
 import sys
@@ -54,8 +54,8 @@ with st.sidebar:
     st.header("Pipeline")
     st.caption("Downloads today's charts, looks up track details, and rebuilds the data.")
     if st.button("Refresh data", type="primary"):
-        with st.spinner("Running python -m pipeline ..."):
-            result = subprocess.run([sys.executable, "-m", "pipeline"],
+        with st.spinner("Running python code/project.py ..."):
+            result = subprocess.run([sys.executable, str(config.ROOT / "code" / "project.py")],
                                     capture_output=True, text=True, cwd=config.ROOT)
         if result.returncode == 0:
             st.cache_data.clear()
@@ -65,7 +65,7 @@ with st.sidebar:
         st.code(result.stderr[-3000:] or result.stdout[-3000:], language="text")
 
 if not config.LATEST_CSV.exists():
-    st.warning("No data yet. Run `python -m pipeline` or press **Refresh data**.")
+    st.warning("No data yet. Run `python code/project.py` or press **Refresh data**.")
     st.stop()
 
 data = load_data(config.LATEST_CSV)

@@ -6,9 +6,13 @@ Global Hits pulls the iTunes Top Songs chart for 11 countries, adds track detail
 
 ## How to run it
 
-You need Python (built and tested on 3.14) and an internet connection. No API keys are needed.
+No API keys are needed, just an internet connection. Run every command from the repository root.
 
-**1. Set up (once)**
+**1. Set up**
+
+**Option A: course dev container (recommended).** This repo uses the IST356 project template, with the same `mafudge/ist356` image as the course. Open it in a **GitHub Codespace**, or clone it and choose **Reopen in Container** in VS Code (requires Docker Desktop). The container installs `requirements.txt` when it's created. The only extra package is `plotly`.
+
+**Option B: your own Python** (built and tested on 3.14).
 
 Windows (PowerShell):
 ```powershell
@@ -31,29 +35,34 @@ Troubleshooting on Windows:
 **2. Run the pipeline**
 
 ```bash
-python -m pipeline
+python code/project.py
 ```
 
-This downloads the charts, looks up track details (cached after the first run), and writes:
-- `data/processed/charts_latest.csv`: today's charts, one row per country × chart position
-- `data/processed/chart_history.csv`: every day's snapshot, appended
-- `data/raw/charts_<date>.json`: the raw feed, kept for reference
+This downloads the charts, looks up track details (cached after the first run), and writes to `cache/`:
+- `cache/charts_latest.csv`: today's charts, one row per country × chart position
+- `cache/chart_history.csv`: every day's snapshot, appended
+- `cache/raw/charts_<date>.json`: the raw feed, kept for reference
 
-Options: `python -m pipeline --countries us gb jp --limit 100`
+Options: `python code/project.py --countries us gb jp --limit 100`
+
+In VS Code you can also open `code/project.py` and use **Run and Debug → Python Debugger: Current File**.
 
 **3. Open the dashboard**
 
 ```bash
-streamlit run dashboard.py
+streamlit run code/dashboard.py
 ```
 
-The **Refresh data** button in the sidebar runs the pipeline again from inside the dashboard.
+You can also open `code/dashboard.py` and use **Run and Debug → Streamlit Run: Current File**. In the dev container the dashboard is forwarded to port 38501 on your computer (Codespaces opens it for you). The **Refresh data** button in the sidebar runs the pipeline again from inside the dashboard.
 
 **4. Run the tests**
 
 ```bash
-python -m pytest
+pytest tests
 ```
+
+- `tests/test_transform.py`: 16 **unit tests** for the transform functions (no network).
+- `tests/test_smoke.py`: 2 **smoke tests**. One runs the whole pipeline on a tiny chart (needs internet; writes to a temp folder, not `cache/`). The other runs the dashboard with Streamlit's `AppTest`.
 
 ## Data sources
 
@@ -74,24 +83,27 @@ iTunes Lookup API (cached) ─────────┘
 
 | File | Role |
 |---|---|
-| `pipeline/config.py` | Countries, URLs, file paths and limits in one place |
-| `pipeline/extract.py` | HTTP requests with retry and backoff for timeouts and 5xx errors; skips a country that fails; batched Lookup calls with a JSON cache |
-| `pipeline/transform.py` | Flattens the nested JSON (`dig()` handles missing fields), `concat`s countries, left-`merge`s lookup details, fixes types and dates, simplifies genres with `apply`, buckets song age with `pd.cut` |
-| `pipeline/load.py` | Writes the latest CSV and appends the day's snapshot to history (same-day reruns replace rather than duplicate) |
-| `pipeline/__main__.py` | Runs extract → transform → load, with `argparse` options and logging |
-| `dashboard.py` | Streamlit + Plotly dashboard (`st.cache_data`, filters, tabs, pivot-table heatmap) |
-| `tests/test_transform.py` | 16 pytest tests for the transform functions (no network needed) |
-| `explore/` | Early scripts, kept to show how the project developed (see below) |
+| `code/pipeline/config.py` | Countries, URLs, file paths and limits in one place |
+| `code/pipeline/extract.py` | HTTP requests with retry and backoff for timeouts and 5xx errors; skips a country that fails; batched Lookup calls with a JSON cache |
+| `code/pipeline/transform.py` | Flattens the nested JSON (`dig()` handles missing fields), `concat`s countries, left-`merge`s lookup details, fixes types and dates, simplifies genres with `apply`, buckets song age with `pd.cut` |
+| `code/pipeline/load.py` | Writes the latest CSV and appends the day's snapshot to history (same-day reruns replace rather than duplicate) |
+| `code/project.py` | Runs extract → transform → load, with `argparse` options and logging |
+| `code/dashboard.py` | Streamlit + Plotly dashboard (`st.cache_data`, filters, tabs, pivot-table heatmap) |
+| `tests/` | Unit tests for the transforms and smoke tests for both programs; `conftest.py` makes `code/` importable |
+| `code/explore/` | Early scripts, kept to show how the project developed (see below) |
+| `cache/` | Pipeline output (the CSVs are committed so the dashboard works right away) |
+| `.devcontainer/`, `.vscode/` | Course dev container and Run and Debug configurations, from the IST356 project template |
 
 ## Development history
 
-The project was built in stages. Each stage is a commit (`git log --oneline`), and the early work is kept in `explore/`:
+The project was built in stages. Each stage is a commit (`git log --oneline`), and the early work is kept in `code/explore/` (run those scripts from the repo root too):
 
-1. **`explore/01_first_look.py`**: one request for the US chart, to learn the JSON structure.
-2. **`explore/02_multi_country.py`**: loops over 11 countries and flattens the data with pandas. *The first version crashed with `KeyError` on the Australian chart because some songs have no release date, so I added the `dig()` helper.*
-3. **`explore/03_enrich_merge.py`**: adds the Lookup API with caching and a merge. *First run: every non-English country showed 0% holiday songs because genre names are translated per store ("Musik zum Fest", "Fêtes"). Requesting `lang=en_us` fixed it. The explicit-lyrics flag was useless (the charts list clean versions), so I dropped it.*
-4. **`pipeline/` + `tests/`**: the scripts refactored into modules with error handling, retries, logging and tests.
-5. **`dashboard.py`**: the Streamlit dashboard.
+1. **`code/explore/01_first_look.py`**: one request for the US chart, to learn the JSON structure.
+2. **`code/explore/02_multi_country.py`**: loops over 11 countries and flattens the data with pandas. *The first version crashed with `KeyError` on the Australian chart because some songs have no release date, so I added the `dig()` helper.*
+3. **`code/explore/03_enrich_merge.py`**: adds the Lookup API with caching and a merge. *First run: every non-English country showed 0% holiday songs because genre names are translated per store ("Musik zum Fest", "Fêtes"). Requesting `lang=en_us` fixed it. The explicit-lyrics flag was useless (the charts list clean versions), so I dropped it.*
+4. **`code/pipeline/` + `tests/`**: the scripts refactored into modules with error handling, retries, logging and tests.
+5. **`code/dashboard.py`**: the Streamlit dashboard.
+6. **Course template**: moved everything into the IST356 project template layout (`code/`, `cache/`, `tests/`, dev container) so it runs in the same environment as the course. Added smoke tests.
 
 Dead end: Apple's newer chart API (`rss.marketingtools.apple.com`) returned **504 Gateway Time-out** errors during development, so the project uses the older iTunes feed instead. The retry logic in `extract.py` exists because of this.
 
@@ -113,5 +125,5 @@ I used **Claude Code (Claude Opus 5.5)** as a coding assistant throughout this p
 Times the AI was wrong and how it was fixed:
 - **Missing fields:** the first flattening code assumed every song had a release date and crashed on the Australian chart (`KeyError: 'im:releaseDate'`). It was fixed with the `dig()` helper and a regression test.
 - **Translated genres:** the first genre clean-up matched the words "christmas" and "holiday" and reported 0% holiday songs in Germany, France, Brazil, Mexico and Japan. That result looked wrong, and checking the raw data showed the genre names were translated. Requesting English names from the Lookup API fixed it.
-- **Over-complicated code:** a first draft of the extract step in `__main__.py` had a confusing loop with duplicated logic. It was simplified by passing `limit` through to `fetch_all_charts()`.
+- **Over-complicated code:** a first draft of the extract step in the entry script (now `code/project.py`) had a confusing loop with duplicated logic. It was simplified by passing `limit` through to `fetch_all_charts()`.
 - **Dashboard layout:** the first dashboard's legend overlapped the chart, which only showed up when the dashboard was viewed in a browser.

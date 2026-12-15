@@ -3,10 +3,16 @@
 Change COUNTRIES or CHART_LIMIT here instead of editing code elsewhere.
 No API keys are needed: both iTunes endpoints are public.
 """
+import os
 from pathlib import Path
 
-# Project root = the folder that contains the pipeline/ package.
-ROOT = Path(__file__).resolve().parent.parent
+# Repo root: this file is <root>/code/pipeline/config.py
+ROOT = Path(__file__).resolve().parents[2]
+
+# Everything the pipeline saves goes in cache/ (the course template's folder
+# for program output). The GLOBAL_HITS_CACHE environment variable can point
+# it somewhere else - the smoke test uses that so it never touches real data.
+CACHE_DIR = Path(os.environ.get("GLOBAL_HITS_CACHE", ROOT / "cache"))
 
 # iTunes store country codes to pull charts for.
 COUNTRIES = ["us", "gb", "ca", "au", "ie", "nz", "de", "fr", "br", "mx", "jp"]
@@ -20,8 +26,7 @@ MAX_RETRIES = 3
 PAUSE_SECONDS = 0.5       # pause between requests, to be polite to the API
 
 # Files
-RAW_DIR = ROOT / "data" / "raw"
-CACHE_FILE = ROOT / "data" / "cache" / "lookup_cache_en.json"
-PROCESSED_DIR = ROOT / "data" / "processed"
-LATEST_CSV = PROCESSED_DIR / "charts_latest.csv"
-HISTORY_CSV = PROCESSED_DIR / "chart_history.csv"
+RAW_DIR = CACHE_DIR / "raw"
+CACHE_FILE = CACHE_DIR / "lookup_cache_en.json"
+LATEST_CSV = CACHE_DIR / "charts_latest.csv"
+HISTORY_CSV = CACHE_DIR / "chart_history.csv"

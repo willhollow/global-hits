@@ -4,7 +4,7 @@ Stage 3 - enrich chart rows with the iTunes Lookup API, then merge.
 What changed from Stage 2:
   * Second data source: https://itunes.apple.com/lookup?id=...  gives track
     length, explicit flag and artist id that the chart feed doesn't have.
-  * Caching: lookups are saved to data/cache/lookup_cache.json. Re-running
+  * Caching: lookups are saved to cache/explore/lookup_cache_en.json. Re-running
     the script only calls the API for track ids it hasn't seen before.
   * Batching: the lookup endpoint accepts many comma-separated ids, so one
     request covers up to 100 tracks instead of one request per song.
@@ -19,7 +19,7 @@ Things that went wrong on the first run (kept here as notes):
   * % explicit was 0 for every country: 357 of 358 tracks are "notExplicit"
     and one is "cleaned" - the charts list clean versions. Column dropped.
 
-Run:  python explore/03_enrich_merge.py   (after 02_multi_country.py)
+Run:  python code/explore/03_enrich_merge.py   (after 02_multi_country.py)
 """
 import json
 import os
@@ -28,9 +28,9 @@ import time
 import pandas as pd
 import requests
 
-CHARTS_CSV = "data/processed/charts_stage2.csv"
-CACHE_FILE = "data/cache/lookup_cache_en.json"  # v2: English genres
-OUTPUT_CSV = "data/processed/charts_stage3.csv"
+CHARTS_CSV = "cache/explore/charts_stage2.csv"
+CACHE_FILE = "cache/explore/lookup_cache_en.json"  # v2: English genres
+OUTPUT_CSV = "cache/explore/charts_stage3.csv"
 BATCH_SIZE = 100
 
 

@@ -5,9 +5,11 @@ Goal: figure out what the iTunes "Top Songs" feed actually gives back
 before writing any real pipeline code. This is scratch work and is kept
 on purpose so the development history shows where the project started.
 
-Run:  python explore/01_first_look.py
+Run:  python code/explore/01_first_look.py
 """
 import json
+import os
+
 import requests
 
 COUNTRY = "us"
@@ -19,7 +21,8 @@ print("Status code:", response.status_code)
 data = response.json()
 
 # Save the raw response so I can open it and read the structure.
-with open("data/raw/first_look_us.json", "w", encoding="utf-8") as f:
+os.makedirs("cache/raw", exist_ok=True)
+with open("cache/raw/first_look_us.json", "w", encoding="utf-8") as f:
     json.dump(data, f, indent=2)
 
 # The songs live under feed -> entry (a list of dicts).

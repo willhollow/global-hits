@@ -9,7 +9,7 @@ What changed from Stage 1:
   * Clean types: price text -> float, release date text -> datetime,
     and add a "days_since_release" column.
 
-Run:  python explore/02_multi_country.py
+Run:  python code/explore/02_multi_country.py
 """
 import time
 
@@ -93,5 +93,5 @@ print(
     .head(10)
 )
 
-charts.to_csv("data/processed/charts_stage2.csv", index=False)
-print("\nSaved data/processed/charts_stage2.csv")
+charts.to_csv("cache/explore/charts_stage2.csv", index=False)
+print("\nSaved cache/explore/charts_stage2.csv")

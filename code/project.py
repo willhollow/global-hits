@@ -1,4 +1,9 @@
-"""Run the whole pipeline:  python -m pipeline  [--countries us gb jp] [--limit 50]"""
+"""Run the whole pipeline (extract -> transform -> load).
+
+    python code/project.py  [--countries us gb jp] [--limit 50]
+
+The pipeline code lives in the code/pipeline/ package; this file just runs it.
+"""
 import argparse
 import json
 import logging
@@ -51,7 +56,7 @@ def main(argv=None):
     # 3. LOAD ------------------------------------------------------------------
     load.save_latest(df)
     load.append_history(df, today)
-    log.info("Done. Start the dashboard with:  streamlit run dashboard.py")
+    log.info("Done. Start the dashboard with:  streamlit run code/dashboard.py")
     return 0
 
 
